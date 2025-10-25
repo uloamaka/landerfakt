@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/landerfakt/app/cache"
+	"github.com/landerfakt/app/models"
 )
 
 
@@ -16,6 +17,7 @@ func main() {
 		log.Println("No .env file found! Proceeding with default.")
 	}
     
+	models.InitDB()
 	cache.InitRedis()
 
 	router := gin.Default()
