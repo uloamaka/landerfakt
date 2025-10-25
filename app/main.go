@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
+	"github.com/landerfakt/app/cache"
 )
 
 
@@ -15,15 +16,16 @@ func main() {
 		log.Println("No .env file found! Proceeding with default.")
 	}
     
+	cache.InitRedis()
 
 	router := gin.Default()
 
-	router.POST("/countries/refresh", _)
-	router.GET("/countries", _)
-	router.GET("/countries/:name", _)
-	router.DELETE("/countries/:name", _)
-	router.GET("/status", _)
-	router.GET("/countries/image", _)
+	// router.POST("/countries/refresh", _)
+	// router.GET("/countries", _)
+	// router.GET("/countries/:name", _)
+	// router.DELETE("/countries/:name", _)
+	// router.GET("/status", _)
+	// router.GET("/countries/image", _)
 
 	port := os.Getenv("PORT")
 	if port == "" {
