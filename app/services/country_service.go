@@ -11,7 +11,6 @@ import (
 
 	"github.com/landerfakt/app/cache"
 	"github.com/landerfakt/app/models"
-	"github.com/landerfakt/app/utility"
 	"github.com/landerfakt/app/utils"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -102,7 +101,7 @@ func RefreshCountries(db *gorm.DB) error {
 	}
 
 	now := time.Now().UTC().Format("2006-01-02T15:04:05Z")
-	summaryData := make([]utility.Country, 0, len(countries))
+	summaryData := make([]utils.Country, 0, len(countries))
 
 	// Limit concurrency (avoid overwhelming DB)
 	numWorkers := runtime.NumCPU() * 2
@@ -113,6 +112,7 @@ func RefreshCountries(db *gorm.DB) error {
 	for _, c := range countries {
 		wg.Add(1)
 		sem <- struct{}{}
+
 		go func(c CountryAPI) {
 			defer wg.Done()
 			defer func() { <-sem }()
@@ -160,7 +160,7 @@ func RefreshCountries(db *gorm.DB) error {
 			}
 
 			mu.Lock()
-			summaryData = append(summaryData, utility.Country{Name: name, GDP: *estimatedGdp})
+			summaryData = append(summaryData, utils.Country{Name: name, GDP: *estimatedGdp})
 			mu.Unlock()
 		}(c)
 	}
@@ -171,7 +171,7 @@ func RefreshCountries(db *gorm.DB) error {
 		log.Printf("failed to create cache directory: %v", err)
 	}
 
-	if err := utility.GenerateSummaryImage(summaryData, "cache/summary.png", time.Now()); err != nil {
+	if err := utils.GenerateSummaryImage(summaryData, "cache/summary.png", time.Now()); err != nil {
 		log.Printf("failed to generate summary image: %v", err)
 	}
 

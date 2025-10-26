@@ -14,22 +14,24 @@ import (
 func RefreshCountriesHandler(c *gin.Context) {
 	err := services.RefreshCountries(models.DB)
 	if err != nil {
-		if serr, ok := err.(*utils.ServiceError); ok {
+		switch e := err.(type) {
+		case *utils.ServiceError:
 			c.JSON(http.StatusServiceUnavailable, gin.H{
-				"error":   serr.Message,
-				"details": serr.Details,
+				"error":   e.Message,
+				"details": e.Details,
+			})
+			return
+		default:
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Internal server error",
 			})
 			return
 		}
-
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Internal server error",
-		})
-		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Countries refreshed successfully"})
 }
+
 
 func GetCountriesHandler(c *gin.Context) {
 	db := models.DB
