@@ -2,6 +2,7 @@ package cache
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 	"os"
 	"time"
@@ -18,7 +19,7 @@ const TTL = 30 * time.Minute
 
 func InitRedis() {
 	Rdb = redis.NewClient(&redis.Options{
-		Addr:     os.Getenv("REDIS_HOST"), 
+		Addr:     os.Getenv("REDIS_HOST"), // e.g. "localhost:6379"
 		Password: "",
 		DB:       0,
 	})
@@ -28,17 +29,33 @@ func InitRedis() {
 		log.Fatalf("Failed to connect to Redis: %v", err)
 	}
 
-	log.Println("Connected to Redis successfully")
+	log.Println("✅ Connected to Redis successfully")
 }
 
-func SetExchangeRateCache(currency string, rate float64) error {
-	return Rdb.Set(Ctx, "ex_rate_cache:"+currency, rate, TTL).Err()
-}
-
-func GetExchangeRateCache(currency string) (float64, bool) {
-	val, err := Rdb.Get(Ctx, "ex_rate_cache:"+currency).Float64()
+func SetCache(key string, value interface{}, duration time.Duration) error {
+	data, err := json.Marshal(value)
 	if err != nil {
-		return 0, false
+		return err
 	}
-	return val, true
+	return Rdb.Set(Ctx, key, data, duration).Err()
+}
+
+func GetCache(key string, target interface{}) (bool, error) {
+	data, err := Rdb.Get(Ctx, key).Bytes()
+	if err == redis.Nil {
+		return false, nil // cache miss
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, json.Unmarshal(data, target)
+}
+
+func DeleteCache(key string) error {
+	_, err := Rdb.Del(Ctx, key).Result()
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
