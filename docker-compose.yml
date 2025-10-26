@@ -1,0 +1,49 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: SuperSecretRootPass
+      MYSQL_DATABASE: worlddb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7
+    restart: always
+    command: ["redis-server","--save","60","1","--loglevel","warning"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+  app:
+    build: .
+    restart: always
+    depends_on:
+      - mysql
+      - redis
+    ports:
+      - "8080:8080"   # expose Go app publicly
+    environment:
+      DB_HOST: mysql
+      DB_USER: appuser
+      DB_PASS: apppass
+      DB_NAME: worlddb
+      REDIS_HOST: redis:6379
+      PORT: 8080
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  app-network:
+    driver: bridge

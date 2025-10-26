@@ -5,9 +5,9 @@ import (
 	"os"
 
 	"github.com/gin-gonic/gin"
-	"github.com/landerfakt/app/models"
-	"github.com/landerfakt/app/services"
-	"github.com/landerfakt/app/utils"
+	"github.com/landerfakt/models"
+	"github.com/landerfakt/services"
+	"github.com/landerfakt/utils"
 	"gorm.io/gorm"
 )
 
@@ -31,7 +31,6 @@ func RefreshCountriesHandler(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Countries refreshed successfully"})
 }
-
 
 func GetCountriesHandler(c *gin.Context) {
 	db := models.DB

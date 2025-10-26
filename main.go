@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
-	"github.com/landerfakt/app/cache"
-	"github.com/landerfakt/app/controllers"
-	"github.com/landerfakt/app/models"
+	"github.com/landerfakt/cache"
+	"github.com/landerfakt/controllers"
+	"github.com/landerfakt/models"
 )
 
 func main() {

@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/landerfakt/app/cache"
-	"github.com/landerfakt/app/models"
-	"github.com/landerfakt/app/utils"
+	"github.com/landerfakt/cache"
+	"github.com/landerfakt/models"
+	"github.com/landerfakt/utils"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
